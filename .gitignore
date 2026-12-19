@@ -1,0 +1,20 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+test-data/exactly_100MB.stl
+test-data/over_100MB.stl
+
+# Python cache from the module
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# local backup
+backup/

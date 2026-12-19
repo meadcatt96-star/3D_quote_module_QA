@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_weldone_postprocess_list" model="ir.ui.view">
+        <field name="name">weldone.postprocess.list</field>
+        <field name="model">weldone.postprocess</field>
+        <field name="arch" type="xml">
+            <tree string="Post-Processing Options">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="cost"/>
+                <field name="labor_hours"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_weldone_postprocess_form" model="ir.ui.view">
+        <field name="name">weldone.postprocess.form</field>
+        <field name="model">weldone.postprocess</field>
+        <field name="arch" type="xml">
+            <form string="Post-Processing Option">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="cost"/>
+                        <field name="labor_hours"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_weldone_postprocess" model="ir.actions.act_window">
+        <field name="name">Post-Processing Options</field>
+        <field name="res_model">weldone.postprocess</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a post-processing option</p>
+            <p>e.g. sanding, priming, painting — shown as optional add-ons on the quote form.</p>
+        </field>
+    </record>
+
+</odoo>

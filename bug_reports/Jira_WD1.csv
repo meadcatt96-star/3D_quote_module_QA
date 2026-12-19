@@ -1,0 +1,915 @@
+Summary,Issue key,Issue id,Issue Type,Status,Project key,Project name,Project type,Project lead,Project lead id,Project description,Priority,Resolution,Assignee,Assignee Id,Reporter,Reporter Id,Creator,Creator Id,Created,Updated,Last Viewed,Resolved,Due date,Votes,Labels,Labels,Labels,Labels,Labels,Labels,Description,Environment,Watchers,Watchers Id,Original estimate,Remaining Estimate,Time Spent,Work Ratio,Σ Original Estimate,Σ Remaining Estimate,Σ Time Spent,Security Level,Attachment,Attachment,Attachment,Attachment,Attachment,Attachment,Attachment,Custom field (Development),Custom field (Issue color),Custom field (Rank),Custom field (Severity),Custom field (Severity),Custom field (Start date),Custom field (Story point estimate),Custom field (Team),Custom field (Vulnerability),Comment,Comment,Status category,Status category changed
+The module does not convert 2.5 in Quantity to a whole number,WD-5,10019,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Low,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 6:07 PM,15/Dec/26 4:08 PM,15/Dec/26 4:08 PM,14/Dec/26 11:14 PM,,0,FUNCTIONAL,quantity,quote,Run-2,,,"*Frequency:* 3/3
+
+*Description:* Typing 2.5 values in Quantity field in the quote form /3d-quote is allowed after adding the attribute {{step=""any""}}. A new quote is generated in requests with 1 Quantity. 
+
+*Steps:*
+
+# Fill out Name and Email (f23@test.local, 2.5 quantity, cube_20mm.stl)
+# Enter 2.5 in Quantity and Submit the form. 
+# Inspect the field and add the attribute {{step=""any""}}
+Submit with 2.5, PLA, cube_20mm.stl and f23@test.local.
+
+*Expected:* 
+
+Step 2: The browser blocks it (“The two nearest valid values are 2 and 3”).
+
+Step 3:The server rejects it with a message, or rounds it to a whole number.
+
+*Actual:*
+
+Step 2: PASS
+
+Step 3: The success message is shown to the customer with the price of 1 quantity for PLA
+with no message to the customer. In quote requests, the quantity field displays 1. The module can’t convert 2.5 to a whole number. 
+
+*Analysis:* The module silently changes decimal quantity to 1. 
+
+*Impact:* If the customer wanted 2–3 pieces, they got a misleading price for one piece. 
+
+*Related tests:* F-23
+
+!F-23 QUANTITY.png|width=667,alt=""F-23 QUANTITY.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 6:22 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-23 QUANTITY.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10032,14/Dec/26 11:14 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-14 at 23.10.44.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10059,14/Dec/26 11:14 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-14 at 23.13.27.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10058,,,,,{},,0|i00030:9,,Medium,,,,,"14/Dec/26 11:14 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* {{controllers/main.py}}: the quantity must be a whole number 1 or more than that. Otherwise the form returns with “Počet kusů musí být celé číslo 1 nebo větší.”
+
+{{qty_raw = (post.get('quantity') or '1').strip()}}
+{{if not qty_raw.isdigit() or int(qty_raw) < 1:}}
+{{    return request.redirect('/3d-quote?error=invalid_quantity')}}
+
+Verified in Run 3: F-23, F-22 = Pass
+
+!Screen Recording 2026-12-14 at 23.10.44.mov|width=635,alt=""Screen Recording 2026-12-14 at 23.10.44.mov""!
+
+!Screenshot 2026-12-14 at 23.13.27.png|width=620,alt=""Screenshot 2026-12-14 at 23.13.27.png""!",,Done,14/Dec/26 11:14 PM
+"Request Type shows “STL Auto Quote” for a request handled as a manual inquiry (STL uploaded without material)
+",WD-4,10018,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Low,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 4:39 PM,14/Dec/26 11:04 PM,15/Dec/26 3:10 PM,14/Dec/26 11:04 PM,,0,backend,FUNCTIONAL,requests,Run-2,,,"*Frequency:* 3/3
+
+*Description:*  if the customer submits the form w/ STL and no material,
+an STL Auto Quote is generated. Type in the quote shows “STL Auto Quote”
+even though the request was handled as a manual inquiry. 
+
+*Steps:*
+
+# Open /3d-quote.
+# Fill out Name and Email for each subtest (Test F19, f19@test.local, cube_20mm.stl / empty,
+Material PLA / empty):
+     - STL + material
+     - no STL
+     - STL without material 
+
+*Expected:* 
+
+Step 2: if the customer submits the form w/ STL and material,
+an STL Auto Quote is generated and shown in Request Type
+inside the quote request.
+
+Step 3: if the customer submits the form without STL and material,
+a Manual Inquiry is generated and shown in Request Type
+inside the quote request.
+
+Step 4: if the customer submits the form w/ STL and no material,
+a Manual Inquiry is generated and shown in Request Type
+inside the quote request.
+
+*Actual:*
+
+Step 2: PASS
+
+Step 3: PASS
+
+Step 4: if the customer submits the form w/ STL and no material,
+an STL Auto Quote is generated instead of Manual.
+
+
+
+*Analysis:* the type is set only by whether a file is attached meaning that ignores whether a material was chosen.
+
+*Further observation:* The customer receives an automatic email containing the false information. It states that for the Test F19 the customer did not attach an STL file. The obvious culprit is a Material option, which, when ticked, gives the customer an automatic calculation w/ an STL, but the module does not account for submitting an STL file without a material (F-32).
+
+*Impact:* staff filtering by “STL Auto Quote” or “Manual Inquiry” get misleading results.
+
+*Related tests:* F-19, F-32
+
+!Screen Recording 2026-12-11 at 16.51.33.mov|width=667,alt=""Screen Recording 2026-12-11 at 16.51.33.mov""!
+
+!Screenshot 2026-12-11 at 16.53.11.png|width=667,alt=""Screenshot 2026-12-11 at 16.53.11.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 5:01 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-11 at 16.51.33.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10031,11/Dec/26 5:01 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-11 at 16.53.11.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10030,14/Dec/26 11:04 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-14 at 23.02.57.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10057,14/Dec/26 11:04 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-14 at 23.03.32.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10056,,,,{},,0|i00030:i,,Medium,,,,,"14/Dec/26 11:04 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* {{models/quote_request.py}}, {{_compute_request_type()}}: “STL Auto Quote” only with a file and a material; otherwise “Manual Inquiry”
+
+{{@api.depends('stl_file', 'material_id')}}
+{{...}}
+{{if rec.stl_file and rec.material_id:}}
+{{    rec.request_type = 'stl_quote'}}
+{{else:}}
+{{    rec.request_type = 'manual_inquiry'}}
+
+
+
+Verified in Run 3 F-19 = Pass
+
+!Screenshot 2026-12-14 at 23.02.57.png|width=635,alt=""Screenshot 2026-12-14 at 23.02.57.png""!
+
+!Screenshot 2026-12-14 at 23.03.32.png|width=635,alt=""Screenshot 2026-12-14 at 23.03.32.png""!",,Done,14/Dec/26 11:04 PM
+"Invalid STL file (text, not a 3D model) gets an automatic price instead of being rejected",WD-3,10017,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,High,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 4:24 PM,14/Dec/26 10:56 PM,15/Dec/26 3:29 PM,14/Dec/26 10:56 PM,,0,FUNCTIONAL,price,quote,Run-2,stl,validation,"*Frequency:* 3/3 
+
+*Summary:* Submitting the form with {{not_a_model.stl }}, which is a text file with the content “this is not a 3D model” and a .stl extension, results in a successful automatic price calculation. The page shows “Orientační cena: 756.36 Kč”. the customer gets a price for a file that isn’t a model, and the system doesn’t notice that the volume is 0.
+
+*Steps:* 
+
+# Fill in Name: Test F17 and Email
+# Choose PLA material
+# Upload not_a_model.stl file (a text file)
+# Click Submit
+
+*Expected:*
+
+# The page shows “Poptávka přijata” with the note “automatický výpočet ceny se nezdařil — cenu Vám zašleme ručně”.
+# No price is shown, and a CRM lead is created for manual follow-up.
+
+*Actual:*
+
+# The page shows “Děkujeme!” with “Orientační cena: 756.36 Kč”.
+# The record has Volume 0.00, Weight 0.00 g, Print Time 0.30 h, and Model was watertight (not ticked).
+# Its state is Converted, and a quotation was created at 756.36.
+# The “price ready” email was generated.
+
+*Analysis:*
+
+The STL library doesn’t raise an error for an empty model with volume 0. The module doesn’t check for a zero volume, so it prices the order from labor, prep fee and the minimum print time. 
+
+*Impact:* the customer receives a misleading price for a file that can’t be printed.
+
+Related tests: F-17
+
+!not_a_model_BUG.png|width=667,alt=""not_a_model_BUG.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}} 
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,14/Dec/26 10:56 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-14 at 22.55.39.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10055,11/Dec/26 4:34 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;not_a_model_BUG.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10029,,,,,,{},,0|i00031:,,High,,,,,"14/Dec/26 10:56 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* {{models/quote_request.py}}, {{action_analyze_stl()}}: a volume of 0 or less raises an error. 
+
+{{if solid_volume_cm3 <= 0:}}
+{{    raise UserError(_('The STL file contains no printable volume. ...'))}}
+
+{{not_a_model.stl}} shows “Poptávka přijata” with the “calculation failed” note; no price; CRM lead created. The inquiry email says “Váš STL soubor jsme obdrželi…”. F-20 ({{exactly_100MB.stl}}, a zero-filled file) now follows the same route.
+
+!Screen Recording 2026-12-14 at 22.55.39.mov|width=635,alt=""Screen Recording 2026-12-14 at 22.55.39.mov""!",,Done,14/Dec/26 10:56 PM
+Server accepts an invalid email address (abc) when browser validation is bypassed,WD-2,10016,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 4:09 PM,14/Dec/26 10:51 PM,14/Dec/26 10:44 PM,14/Dec/26 10:51 PM,,0,emails,FUNCTIONAL,quote,Run-2,validation,,"*Frequency:* 3/3
+
+*Description:* After changing {{type=""email""}}to {{type=""text"" }}in the inspector and then submitting the form with {{abc, }}the browser does not block it (must show “include an ‘@’…” error). The server should reject an invalid email with an error message. On the success page, “Poptávka přijata” is shown. A record and a CRM lead with the email {{abc}} are created. Server accepts an invalid email address. The field {{<input type=""email"">}} makes Chrome check the address. That check runs only in the browser, and anyone can get around it.
+
+*Steps:*
+
+# Open /3d-quote.
+# In DevTools, change the E-mail field’s {{type=""email""}} to {{type=""text""}} (this simulates a bot or a direct request).
+# Enter Name Test F14, E-mail abc, and no file
+# Click submit.
+
+*Expected:* the server rejects the request with an error message, and no record is created.
+
+*Actual:*
+
+# The “Poptávka přijata” page is shown.
+# A quote request and a CRM lead are created with the email abc.
+# The confirmation email can’t be delivered.
+
+
+
+*Analysis:*
+
+# The browser check works: step 1 of F-14 passed.
+# The server only checks that the email isn’t empty.
+
+
+
+*Impact:* staff get requests they can’t reply to, and bots can fill the CRM with junk leads.
+
+*Related tests:* F-14
+
+!Screenshot 2026-12-09 at 14.01.32.png|width=667,alt=""Screenshot 2026-12-09 at 14.01.32.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}} 
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,14/Dec/26 10:50 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-14 at 22.49.17.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10054,11/Dec/26 4:16 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-09 at 14.01.32.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10028,,,,,,{},,0|i00032:,,Medium,,,,,"14/Dec/26 10:50 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:*{{ controllers/main.py}}: the email is validated with Odoo’s {{email_normalize()}}. An invalid email redirects back with an error, and no record is created. {{views/website_form.xml}}: new error message.
+
+Verified in Run 3 = F-14 Pass. With browser validation bypassed ({{type=""text""}}), {{abc}} shows “Zadejte prosím platnou e-mailovou adresu.”, and no request or lead is created.
+
+!Screen Recording 2026-12-14 at 22.49.17.mov|width=635,alt=""Screen Recording 2026-12-14 at 22.49.17.mov""!",,Done,14/Dec/26 10:51 PM
+Confirmation emails show a summary of the customer’s submitted options,WD-15,10029,Improvement,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,12/Dec/26 1:53 PM,14/Dec/26 4:04 PM,14/Dec/26 4:47 PM,14/Dec/26 4:03 PM,,0,emails,quote,Run-3,UX,,,"*Fix version:* Build 3 (17.0.1.0.2)
+
+*Linked issues:* _blocked by_ WD-6 (emails not delivered)
+
+
+
+h4. User story
+
+As a customer who fills out a 3D print request, I want to see a summary of the options I picked in the confirmation email, so that I can check that my request is correct and understand what the estimated price is based on.
+
+h4. Background
+
+* The automatic emails currently show the price and print time (quote email) or the description (inquiry email).
+* The customer can’t see which material, quantity or post-processing the estimate was calculated for. Mistakes, such as a wrong quantity, are noticed only when staff send the formal offer.
+* Staff may get asked questions that the email could have covered.
+
+h4. +Scope+
+
+*In scope:*
+
+* Both automatic emails: “Vaše kalkulace 3D tisku je připravena” and “Potvrzení přijetí poptávky”.
+* Summary fields: file name, material, quantity, color, post-processing.
+
+*Out of scope:*
+
+* Internal costs / the price breakdown.
+* Changes to the web form and the success page.
+* The phone number and description. The description is already shown in the inquiry email.
+
+h4. Acceptance criteria
+
+# *Given* a customer submits an STL quote, *when* the quote email is sent, *then* it contains a section “Shrnutí Vaší poptávky:” with the file name, material, quantity, and any color and post-processing that were submitted.
+# *Given* a customer submits an inquiry, *when* the confirmation email is sent, *then* it contains the same summary section, showing only the options that were chosen.
+# Options the customer left empty are *not shown*: no empty rows, no “None” or “False”.
+# Quantity is always shown (default 1).
+# Czech characters in names, file names and color are displayed correctly.
+# Values entered by the customer are shown as plain text. HTML such as {{<b>test</b>}} isn’t interpreted.
+# No internal data (material, machine or labour cost, buffer, margin, profit) is shown.
+# The summary displays correctly in Mailpit’s HTML view and on a mobile-sized screen.
+
+h4. Implementation notes
+
+* File: {{data/mail_templates.xml}}: add a summary table to both templates, using {{t-if}} for optional fields and {{t-foreach}} for post-processing.
+* The templates are {{noupdate=""1""}}, so verify on a fresh database install.
+
+h4. +Testing (Run 3)+
+
+New test cases F-38 to F-44:
+
+* all options;
+* minimal options;
+* post-processing option;
+* STL without material;
+* inquiry without file;
+* Czech characters;
+* HTML in the colour field.
+
+Re-run F-31 and F-32 (regression).",,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,14/Dec/26 4:04 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-14 at 16.01.45.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10053,,,,,,,{},,0|i00035:,,,,,,,"14/Dec/26 4:04 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;As you can see, the customer now can see the summary of their order
+
+!Screenshot 2026-12-14 at 16.01.45.png|width=635,alt=""Screenshot 2026-12-14 at 16.01.45.png""!",,Done,14/Dec/26 4:03 PM
+Module installation fails on Odoo 17: quote form view uses fields that are missing from the view,WD-1,10015,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Highest,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,07/Dec/26 4:18 PM,07/Dec/26 6:57 PM,11/Dec/26 4:09 PM,07/Dec/26 6:57 PM,,0,BLOCKER,installation,run-1,,,,"*Frequency:* 3/3
+
+*Summary:*
+The module WellDone3D Print Quotes cannot be installed on a clean Odoo 17 database. The installation stops with a ParseError in the quote request form view. Without installation, no part of the module can be used or tested.
+
+*Preconditions:*
+Fresh Odoo 17 database without demo data; logged in as admin; developer mode on; module folder {{weldone_3d}} in the addons path.
+
+*Steps to reproduce:*
+
+# Open [http://localhost:8069/web?debug=1|http://localhost:8069/web?debug=1]
+# Go to Apps, Update Apps List, Update
+# Search “WellDone3D”
+# Click “Activate” on WellDone3D Print Quotes
+
+*Expected result:*
+The module and its dependencies install without errors; the app “3D Print Quotes” appears in the menu; the page /3d-quote is available.
+
+*Actual result:*
+Dialog “Odoo Server Error” (RPC_ERROR). The installation is aborted; the module stays uninstalled.
+
+*Error (log):*
+{{odoo.tools.convert.ParseError: while parsing /mnt/extra-addons/weldone_3d/views/quote_request_views.xml:24}}
+{{Field 'sale_order_id' used in context ({'search_default_id': sale_order_id}) must be present in view but is missing.}}
+{{View: weldone.quote.request.form (xmlid view_weldone_quote_request_form)}}
+
+*Analysis:*
+The smart buttons “Quotation” and “CRM Lead” in the form view refer to the fields {{sale_order_id}} and {{crm_lead_id}} (in {{invisible}} and {{context}}). Odoo 17 requires every field used in this way to be present in the view. Neither field is in the view, so view validation fails. Possible fix: add both fields to the form as invisible fields.
+
+*Related test:* F-00 (Run 1 - Google Sheets)
+
+
+
+!Screenshot 2026-12-07 at 15.56.56.png|width=667,alt=""Screenshot 2026-12-07 at 15.56.56.png""!","Odoo 17.0-20251201 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment, 
+
+database {{weldone_test}} (no demo data) 
+
+Chrome 156.0.8078.74 
+
+macOS 15.7.3, MacBook 
+
+Build 1 (weldone_3d 17.0.1.0.0)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,07/Dec/26 4:20 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-07 at 15.56.56.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10027,,,,,,,{},,0|i0003b:,,Critical/Blocker,,,,,"07/Dec/26 6:42 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;Fix: added {{sale_order_id}} and {{crm_lead_id}} as invisible fields to the form view (Build 2, version 17.0.1.0.1)","07/Dec/26 6:57 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;Fixed. Verified in Run 2, Build 2",Done,07/Dec/26 6:57 PM
+Automatic email delivery fails,WD-6,10020,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Highest,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 6:26 PM,15/Dec/26 2:07 PM,15/Dec/26 1:56 PM,15/Dec/26 2:07 PM,,0,emails,FUNCTIONAL,requests,Run-2,,,"*Frequency:* 3/3
+
+*Description:*  The module is designed to send automatic email with approximate price quotes and confirmation emails after the customer submits a form using /3d-quote. In all cases, automatic customer emails are never delivered: _From/To_ contain unrendered {{${…}}} placeholders.
+
+*Steps:*
+
+# In an incognito window, open /3d-quote and submit the form with a name, an email (f07@test.local), the file cube_20mm.stl and the material PLA.
+# Log in as admin and go to Settings, Technical, Emails.
+# Open the email “Vaše kalkulace 3D tisku je připravena”.
+# Open Mailpit and look for an email to f07@test.local.
+# On Odoo, go to Settings, Technical, Emails and open the email “Vaše kalkulace 3D tisku je připravena” created at the time of the F-07 submission.
+# Check the header fields: _Status, Subject, To_.
+
+*Expected:* The email goes to the customer’s address and appears in Mailpit. The sender is the company email. The status is Sent.
+
+*Actual:* Status Delivery Failed; 
+
+* From: {{${object.company_id.email or 'info@welldone3d.cz'}}}
+
+* To: {{${object.email}}}
+* To (Partners): empty.
+* Failure Reason: Error without exception. Probably due to sending an email without computed recipients.
+* The Mailpit inbox is empty.
+* The same happens to the inquiry confirmation email (“Potvrzení přijetí poptávky - WellDone3D”). All 3 emails in the list are Delivery Failed.
+
+The content is correct, apart from the VAT.
+
+
+
+*Analysis:* In data/mail_templates.xml, the {{email_from }}and {{email_to}} fields use the old {{${…}}} syntax, which Odoo 17 doesn’t render, so it treats it as plain text. The body renders correctly (“Dobrý den Dexter Morgan”).
+
+Suggestion: use {{{{ object.email }}}} and {{{{ object.company_id.email or 'info@welldone3d.cz' }}}}.
+
+*Further observation:* Manually filled out fields “From” and “To” result in receiving the email. The email is shown in the inbox with the status “Sent” in Emails.
+
+*Impact:* Customers never receive the price or the confirmation, yet the success page tells them the details were sent by email.
+
+*Related tests:* F-31, F-32, F-33
+
+!F-31 BUG.png|width=667,alt=""F-31 BUG.png""!
+
+!F-31 BUG2.png|width=667,alt=""F-31 BUG2.png""!
+
+!Screenshot 2026-12-08 at 19.19.39.png|width=667,alt=""Screenshot 2026-12-08 at 19.19.39.png""!
+
+!Screenshot 2026-12-08 at 19.19.52.png|width=667,alt=""Screenshot 2026-12-08 at 19.19.52.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 6:45 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-31 BUG.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10035,11/Dec/26 6:45 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-31 BUG2.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10034,15/Dec/26 2:07 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-15 at 14.05.19.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10062,11/Dec/26 6:45 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-08 at 19.19.39.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10033,11/Dec/26 6:45 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-08 at 19.19.52.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10036,15/Dec/26 2:07 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.06.15.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10060,15/Dec/26 2:07 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.06.34.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10061,{},,0|i0003b:0009,,Critical/Blocker,,,,,"15/Dec/26 2:07 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;Solution: {{data/mail_templates.xml}}: switched to the Odoo 17 syntax in both templates.
+
+Verified in Run 3: F-31, F-32, F-33 = Pass. Emails have status Sent and arrive in Mailpit; 
+
+_From_ = company email, _To_ = the customer’s address.
+
+!Screen Recording 2026-12-15 at 14.05.19.mov|width=635,alt=""Screen Recording 2026-12-15 at 14.05.19.mov""!
+
+!Screenshot 2026-12-15 at 14.06.15.png|width=620,alt=""Screenshot 2026-12-15 at 14.06.15.png""!
+
+!Screenshot 2026-12-15 at 14.06.34.png|width=620,alt=""Screenshot 2026-12-15 at 14.06.34.png""!",,Done,15/Dec/26 2:07 PM
+The customer receives incorrect information in an automatic email if they submit an STL file without a material,WD-7,10021,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 6:51 PM,15/Dec/26 2:18 PM,15/Dec/26 3:16 PM,15/Dec/26 2:18 PM,,0,emails,FUNCTIONAL,requests,Run-2,stl,,"*Frequency:* 3/3
+
+*Description:*  Inquiry confirmation tells the customer no STL was attached when they uploaded one
+
+*Steps:*
+
+# Submit /3d-quote with cube_20mm.stl and no material
+# Go to Technical, Emails  and open the confirmation
+
+*Expected:* the text matches the situation, e.g. “we received your file or we’ll contact you”. 
+
+*Actual:* The F-19 email says “Jelikož jste nepřiložili STL soubor…”
+(“since you didn’t attach an STL file”), but that customer did attach one.
+
+*Analysis:* the module uses one inquiry template for every request without an automatic price. the module does not account for situations where the customer submits an STL file without a material. The quote form has no requirement for that.
+
+*Impact:* The discrepancy between the submitted form and generated email creates confusion for the customer and staff. 
+
+*Related tests:* F-32
+
+!F-32 BUG2.png|width=667,alt=""F-32 BUG2.png""!
+
+!F-32 BUG3.png|width=667,alt=""F-32 BUG3.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 7:01 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-32 BUG2.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10038,11/Dec/26 7:01 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-32 BUG3.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10037,15/Dec/26 2:18 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.06.15.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10063,15/Dec/26 2:18 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.06.34.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10064,,,,{},,0|i0003b:000i,,Low,,,,,"15/Dec/26 2:18 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* 
+
+{{- data/mail_templates.xm}}: 
+
+* the text displayed depends on whether a file was attached;
+* the description box is shown only if there’s a description;
+* the customer’s line breaks are kept ({{white-space: pre-line}}).
+
+{{<div t-if=""object.description"" ...>}}
+{{<p t-if=""object.stl_filename"">Váš STL soubor jsme obdrželi. ...</p>}}
+{{<p t-else="""">Jelikož jste nepřiložili STL soubor, ...</p>}}
+
+
+
+Verified in Run 3: F-32 = Pass
+
+!Screenshot 2026-12-15 at 14.06.15.png|width=620,alt=""Screenshot 2026-12-15 at 14.06.15.png""!
+
+!Screenshot 2026-12-15 at 14.06.34.png|width=620,alt=""Screenshot 2026-12-15 at 14.06.34.png""!",,Done,15/Dec/26 2:18 PM
+Quote requests do not have a readable name or correct reference number,WD-8,10022,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 7:07 PM,15/Dec/26 2:24 PM,15/Dec/26 2:18 PM,15/Dec/26 2:24 PM,,0,emails,FUNCTIONAL,Run-2,,,,"*Frequency:* 3/3
+
+*Description:*  Quote requests have no readable name: Odoo shows “weldone.quote.request,ID” in the record title, breadcrumbs and the emails’ related document.
+
+*Steps:*
+
+# Go to Settings, Technical, Emails and open the F-07 email.
+# Read _From, To and To (Partners)_.
+# Open the Advanced tab and find the related document: the model name and record name or ID.
+# Click Open Document and check if it opens the F-07 request.
+# Look at the record’s title in the breadcrumb.
+
+
+
+*Expected:* Related record - a readable name, e.g. “Test F07”, or a reference like “QR/00XX”;
+
+
+
+*Actual:* The related document record is named weldone.quote.request,7; Document ID is 4 (F-07) - a number, not a name;
+
+
+
+*Analysis:* The model has no {{name}} field and doesn’t define {{_rec_name}}, so Odoo can’t build a display name and falls back to “model name, ID”.
+
+*Suggestion:* set {{_rec_name = 'partner_name'}}, or add a computed name field (e.g. a sequence reference plus the customer name)
+
+*Impact:* staff can’t tell requests apart in breadcrumbs and emails. It makes it difficult to trace an email back to a customer without a related name or reference number.
+
+*Related tests:* F-33
+
+!F-33 BUG.png|width=667,alt=""F-33 BUG.png""!
+
+!F-33 BUG2.png|width=667,alt=""F-33 BUG2.png""!
+
+!F-33 BUG3 VID.mov|width=667,alt=""F-33 BUG3 VID.mov""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 7:20 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-33 BUG.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10039,11/Dec/26 7:20 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-33 BUG2.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10040,11/Dec/26 7:20 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-33 BUG3 VID.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10041,15/Dec/26 2:24 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.23.31.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10065,,,,{},,0|i0003b:001,,Medium,,,,,"15/Dec/26 2:24 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* {{models/quote_request.py}}: the customer’s name is used as the record name.
+
+{{_rec_name = 'partner_name'}}
+
+The Advanced tab still shows the technical fields “Related Document Model = weldone.quote.request” and “Related Document ID” which is standard Odoo structure.
+
+Verified in Run 3: F-33 = Pass.
+
+!Screenshot 2026-12-15 at 14.23.31.png|width=635,alt=""Screenshot 2026-12-15 at 14.23.31.png""!",,Done,15/Dec/26 2:24 PM
+Incorrect taxation in generated emails,WD-9,10023,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,High,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 7:22 PM,15/Dec/26 2:28 PM,15/Dec/26 3:16 PM,15/Dec/26 2:28 PM,,0,DPH,emails,FUNCTIONAL,Run-2,,,"*Frequency:* 3/3
+
+*Description:*  Automatic quote emails with a price show that the estimated price includes VAT (“včetně DPH”), but the amount excludes taxation. 
+
+*Steps:*
+
+# Go to Technical, Emails, open the F-07 email. Read the line above the price.
+# Open the F-07 request, Quotation smart button and read the totals at the bottom: Untaxed Amount, Taxes, Total.
+# Open the F-07 success page (/quote-success?total=759.51) and check whether it says anything about VAT.
+
+
+
+*Expected:* 
+
+# The email shows the estimate with the correct statement:
+“Odhadovaná cena bez DPH: 805.59 Kč”, or the VAT-inclusive amount 974.76 Kč w/ “včetně DPH”, or there is no DPH in the email;
+# Quotation: Untaxed 805.59, Taxes (21%) 169.17, Total 974.76.
+
+
+
+*Actual:* The email says “Odhadovaná cena včetně DPH: 805.59 Kč”, but 805.59 Kč is the amount without VAT. The quotation shows 805.59 + 169.17 = 974.76 
+
+
+
+*Analysis:* the formula result is a price excluding VAT; the quotation correctly adds 21 % VAT (Odoo default option that can be changed). Only the customer-facing texts are wrong.  +Requirement confirmed with the business:+ the automatic price is an estimate; the total price is adjusted later by the staff and VAT is added in the formal offer later.
+
+*Suggestion:* Remove DPH line from automatic templates.
+
+*Impact:* customers who receive an automatically generated price offer will be mislead about the formal offer send to them afterwards, because they get already informed about a certain price w/ DPH.
+
+*Related tests:* F-34, F-31
+
+!F-34 BUG VAT.mov|width=667,alt=""F-34 BUG VAT.mov""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 7:39 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-34 BUG VAT.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10042,15/Dec/26 2:28 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.06.15.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10066,,,,,,{},,0|i0003b:002,,High,,,,,"15/Dec/26 2:28 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Decision (clarified requirement):* the automatic price is an approximate estimate. VAT is clearly present in the formal offer sent by staff. The DHP statement was removed from the automatic email.
+
+*Solution:* {{data/mail_templates.xml}}: “Odhadovaná cena včetně DPH:” → “Orientační cena:”.
+
+Verified in Run 3: F-34 = Pass.
+
+!Screenshot 2026-12-15 at 14.06.15.png|width=635,alt=""Screenshot 2026-12-15 at 14.06.15.png""!",,Done,15/Dec/26 2:28 PM
+Success page shows fake price data,WD-10,10024,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Low,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 7:45 PM,15/Dec/26 2:41 PM,15/Dec/26 3:36 PM,15/Dec/26 2:41 PM,,0,data,FUNCTIONAL,quote,Run-2,security,,"*Frequency:* 3/3
+
+*Category:* Security (CWE-345)
+
+*Description:*  Success page displays any price passed in the URL that is not verified against a real request. 
+
+*Steps:*
+
+# In an incognito window, open {{localhost:8069/quote-success?total=1}}.
+# Open {{localhost:8069/quote-success?total=99999}}.
+
+
+
+*Expected:* the success page shows only the price of a real quote request, taken from the server. 
+
+
+
+*Actual:* The page shows “Orientační cena: 1 Kč” for a request that doesn’t exist.
+It also claims “Podrobnosti jsme Vám zaslali e-mailem”, although no email was ever created.
+
+
+
+*Analysis:* After a quote is calculated, the module redirects the visitor to {{/quote-success?total=<price>}}. The price travels in the URL. The success page displays the {{total}} parameter as received. It doesn’t look up any quote request. The page trusts data from the visitor that should come from the server. The database prints whatever number is in the address bar. 
+
+*Suggestion:* give each quote request a random access token, a long code like {{a8f3…c91}}. After submission, redirect to {{/quote-success?ref=<token>}}. The page finds the request by its token and displays that record’s {{total_price}}. If no request matches, it shows the generic “Poptávka přijata” text with no price.
+
+*Impact:* Some visitors can exploit this feature by editing the URL to a low price, screenshot it and say that this is what they expect. It looks credible to a third party. There may be possible disputes, though the price is defined as non-binding and the estimate is stored in Odoo as evidence. Still, better off to avoid it.
+
+*Related tests:* F-36
+
+!F-36 BUG total 1.png|width=667,alt=""F-36 BUG total 1.png""!
+
+!F-36 BUG total 2.png|width=667,alt=""F-36 BUG total 2.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 8:03 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-36 BUG total 1.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10044,11/Dec/26 8:03 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;F-36 BUG total 2.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10043,15/Dec/26 2:41 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-15 at 14.35.35.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10068,15/Dec/26 2:41 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-15 at 14.37.59.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10067,15/Dec/26 2:41 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.39.21.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10069,15/Dec/26 2:41 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.40.01.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10070,,{},,0|i0003b:004,,Low,,,,,"15/Dec/26 2:41 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* {{controllers/main.py}}
+
+* after a successful calculation, the price is stored +in the visitor’s session on the server+, and the redirect has no price in the URL;
+* the success page reads the price only from the session.
+* {{views/website_form.xml}}: a neutral page is shown when no price is available.
+
+{{request.session['weldone_last_total'] = quote.total_price}}
+{{return request.redirect('/quote-success')}}
+{{...}}
+{{total = request.session.get('weldone_last_total')}}
+
+
+
+Verified in Run 3: F-36 = Pass:
+
+* clear session{{ /quote-success?total=1}} shows “Pro získání orientační ceny vyplňte prosím formulář.” with no price.
+* A real submission shows the correct price.
+* {{<b>99</b>}} and {{<script>}} in the URL are no longer displayed.
+
+
+
+!Screenshot 2026-12-15 at 14.39.21.png|width=620,alt=""Screenshot 2026-12-15 at 14.39.21.png""!
+
+!Screenshot 2026-12-15 at 14.40.01.png|width=620,alt=""Screenshot 2026-12-15 at 14.40.01.png""!
+
+!Screen Recording 2026-12-15 at 14.37.59.mov|width=620,alt=""Screen Recording 2026-12-15 at 14.37.59.mov""!
+
+!Screen Recording 2026-12-15 at 14.35.35.mov|width=620,alt=""Screen Recording 2026-12-15 at 14.35.35.mov""!",,Done,15/Dec/26 2:41 PM
+Quote form fields are not associated with their labels,WD-11,10025,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 10:09 PM,15/Dec/26 2:49 PM,15/Dec/26 2:42 PM,15/Dec/26 2:49 PM,,0,access,NF,quote,Run-2,usability,,"*Frequency:* 3/3
+
+*Category:* Accessibility. WCAG 2.1: 1.3.1 _Info and Relationships_; 4.1.2 _Name, Role, Value_.
+
+*Description:*  On the public quote form ({{/3d-quote}}), none of the input fields, the material selection, or the post-processing checkboxes are connected to their visible labels. The {{<label>}} elements have no {{for}} attribute, and the fields have no matching {{id}}.
+
+*Steps:*
+
+# Open {{/3d-quote}}.
+# Click the text “Jméno *”.
+# Run Lighthouse - Accessibility.
+
+
+
+*Expected:* Clicking a label puts the cursor in its field. Screen readers announce each field’s name (“Jméno, povinné, textové pole”). Lighthouse reports no label issues. Lighthouse Accessibility is 90 or higher. 
+
+
+
+*Actual:* Clicking the label does nothing. Lighthouse: _“Form elements do not have associated labels”_, _“Select elements do not have associated label elements”_. This affects every text field, the material select and the post-processing checkboxes. Lighthouse reports shows 88 score.
+
+
+
+*Analysis:* the {{<label>}} elements have no {{for}} attribute, and the fields have no matching {{id}}, so the browser doesn’t know which label belongs to which field.
+
+*Suggestion:* give each field an {{id}} and point its label at it, e.g. {{<label for=""name"">Jméno *</label>}} + {{<input id=""name"" …>}}. Do the same for the checkboxes ({{for=""pp_3""}} / {{id=""pp_3""}}).
+
+*Impact:* visually impaired customers with a screen reader hear only “edit text” and don’t know what to enter. The larger click target is lost. This matters on a phone, especially for the small checkboxes.
+
+*Related tests:* NF-04
+
+!NF-04 Accessibility BUG.png|width=667,alt=""NF-04 Accessibility BUG.png""!
+
+!Screenshot 2026-12-11 at 22.33.24 1.png|width=667,alt=""Screenshot 2026-12-11 at 22.33.24 1.png""!
+
+!Screenshot 2026-12-11 at 22.33.34.png|width=667,alt=""Screenshot 2026-12-11 at 22.33.34.png""!
+
+!Screenshot 2026-12-11 at 22.34.27.png|width=667,alt=""Screenshot 2026-12-11 at 22.34.27.png""!
+
+!Screenshot 2026-12-11 at 22.33.51.png|width=667,alt=""Screenshot 2026-12-11 at 22.33.51.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 10:35 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;NF-04 Accessibility BUG.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10049,15/Dec/26 2:48 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screen Recording 2026-12-15 at 14.45.55.mov;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10072,11/Dec/26 10:35 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-11 at 22.33.24 1.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10048,11/Dec/26 10:35 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-11 at 22.33.34.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10047,11/Dec/26 10:35 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-11 at 22.33.51.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10046,11/Dec/26 10:35 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-11 at 22.34.27.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10045,15/Dec/26 2:48 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.48.00.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10071,{},,0|i0003b:009,,Low,,,,,"15/Dec/26 2:48 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:* 
+
+{{views/website_form.xml}}
+
+* every label has {{for=""…""}} attribute matching its field’s {{id}};
+* checkboxes get unique ids ({{pp_<id>}});
+* the post-processing group heading changed from {{<label>}} to {{<p>}}.
+
+{{<label for=""name"">Jméno *</label>}}
+{{<input type=""text"" id=""name"" name=""name"" .../>}}
+
+
+
+Verified in Run 3: NF-04 = Pass.
+
+!Screen Recording 2026-12-15 at 14.45.55.mov|width=635,alt=""Screen Recording 2026-12-15 at 14.45.55.mov""!
+
+!Screenshot 2026-12-15 at 14.48.00.png|width=620,alt=""Screenshot 2026-12-15 at 14.48.00.png""!",,Done,15/Dec/26 2:49 PM
+Heading levels on the quote page skip from h1 to h5,WD-12,10026,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Lowest,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 10:38 PM,15/Dec/26 2:52 PM,15/Dec/26 2:49 PM,15/Dec/26 2:52 PM,,0,access,NF,quote,Run-2,usability,,"*Frequency:* 3/3
+
+*Category:* Accessibility, WCAG 1.3.1
+
+*Description:*  The heading structure of {{/3d-quote}} jumps from the page title {{h1}} (“Získejte cenovou nabídku”) directly to an {{h5}} element ({{h5.mb-3}}), with no {{h2}}–{{h4}} in between. Lighthouse flags this as “Heading elements are not in a sequentially-descending order”. Screen reader users often move through a page by headings. A skipped level suggests that content or sections are missing and makes the page structure confusing. 
+
+*Steps:*
+
+# Open {{/3d-quote}}.
+# Click the text “Jméno *”.
+# Run Lighthouse - Accessibility.
+
+
+
+*Expected:* Clicking a label puts the cursor in its field. Screen readers announce each field’s name (“Jméno, povinné, textové pole”). Lighthouse reports no label issues. Lighthouse Accessibility is 90 or higher. 
+
+*Actual:* the page goes from {{h1}} (“Získejte cenovou nabídku”) straight to {{h5.mb-3}} Lighthouse reports shows 88 score.
+
+*Analysis:* The {{h5}} belongs to the website footer (“Useful Links”), which comes from the Odoo website theme. The fix may be found in the website footer configuration.
+
+*Suggestion:* give each field an {{id}} and point its label at it, e.g. {{<label for=""name"">Jméno *</label>}} + {{<input id=""name"" …>}}. Do the same for the checkboxes ({{for=""pp_3""}} / {{id=""pp_3""}}).
+
+*Impact:* screen reader users navigate the page by headings. A jump from level 1 to level 5 suggests that some sections are missing in the structure.
+
+*Related tests:* NF-04
+
+!NF-04 Accessibility BUG.png|width=667,alt=""NF-04 Accessibility BUG.png""!
+
+!Screenshot 2026-12-11 at 22.46.47.png|width=667,alt=""Screenshot 2026-12-11 at 22.46.47.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,11/Dec/26 10:52 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;NF-04 Accessibility BUG.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10051,11/Dec/26 10:52 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-11 at 22.46.47.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10050,15/Dec/26 2:52 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.48.00.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10073,,,,,{},,0|i0003b:00i,,Low,,,,,"15/Dec/26 2:52 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;Solution: in the website editor, the footer headings were changed from Header 5 to Header 2. No change in code. The website settings must be repeated on any new database.
+
+Verified in Run 3: NF-04 = Pass.
+
+!Screenshot 2026-12-15 at 14.48.00.png|width=635,alt=""Screenshot 2026-12-15 at 14.48.00.png""!",,Done,15/Dec/26 2:52 PM
+The module does not have spam protection,WD-14,10028,Bug,In Review,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,12/Dec/26 11:46 AM,15/Dec/26 3:02 PM,15/Dec/26 3:39 PM,,,0,emails,NF,Run-2,security,spam,,"*Frequency:* 3/3
+
+*Category:* Security: abuse of functionality / automated threats (CWE-799 _Improper Control of Interaction Frequency_)
+
+*Description:*  The company’s email box and quote requests get abused by a flood of spam messages that get send within a 2-3 minutes. 
+
+*Steps:*
+
+# In Incognito, submit with no STL, Name: Spam 1, spam1@test.local, Description: test. On the “Poptávka přijata” page, press Back, change the number in Name and Email, and submit again.
+# Repeat until 10 submissions.
+# Staff side: count the records for spam in Quote Requests and CRM (Leads)
+and the emails in Technical.
+
+*Expected:* some protection after several quick submissions: a captcha, a “too many requests” message, or a delay.
+
+*Actual:* 10 quote requests, 10 CRM leads, 10 emails, and no limit or captcha.
+
+*Analysis:* The submission route is public. The CSRF token (NF-07) does not help: it stops other websites from submitting in a visitor’s name, but a bot can load the form, read the token and submit. Without spam protection CRM gets flooded, server gets overloaded and company’s domain can end up on spam blacklists.
+
+*Suggestion:* 
+
+* Add Captcha. Odoo 17 supports reCAPTCHA and Cloudflare Turnstile, but this module has its own submission code, so the module must also check the captcha token on the server.
+* Add Honeypot field.
+* Consider a rate limit of 5 submissions per hour from the same IP address or the same email. Better done in the module or in the web server (nginx), which can also block oversized uploads.
+* Add server-side email validation, so junk addresses are rejected before any record is created.
+
+*Impact:* *The absence of protection leads to* delayed customer requests, CPU exhaustion on the server and damage to the company’s email reputation.
+
+*Related tests:* NF-09, F-14, F-19.
+
+!NF 08 BUG SPAM.png|width=667,alt=""NF 08 BUG SPAM.png""!","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,12/Dec/26 12:23 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;NF 08 BUG SPAM.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10052,15/Dec/26 3:02 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 15.02.00.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10075,,,,,,{},,0|i0003b:01,,High,,,,,"15/Dec/26 3:02 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*PARTIAL FIX!*
+
+*Solution:* 
+
+{{controllers/main.py}} + {{views/website_form.xml}}: 
+
+* *honeypot:* a hidden field {{hp_check}} that customers can’t see; submissions with it filled in are discarded;
+* *rate limit:* max 5 submissions per hour per browser session, then “Odeslali jste příliš mnoho poptávek…”.
+
+{{if post.get('hp_check'):}}
+{{    return request.redirect('/quote-success?inquiry=1')}}
+{{...}}
+{{if len(recent) >= MAX_SUBMITS_PER_HOUR:}}
+{{    return request.redirect('/3d-quote?error=too_many')}}
+
+
+
++A bot can start a new session for every request. Captcha (Cloudflare Turnstile) and web-server rate limiting should be implemented before going live.+
+
+
+
+Verified in Run 3: NF-08 = Pass.
+
+!Screenshot 2026-12-15 at 15.02.00.png|width=620,alt=""Screenshot 2026-12-15 at 15.02.00.png""!",,In Progress,12/Dec/26 12:26 PM
+The quote form doesn’t display its limits,WD-13,10027,Bug,Done,WD,3D_Print_Quote_Module_QA,software,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,Medium,Done,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,11/Dec/26 10:55 PM,15/Dec/26 2:54 PM,15/Dec/26 2:52 PM,15/Dec/26 2:54 PM,,0,NF,quote,Run-2,usability,,,"*Frequency:* 3/3
+
+*Category:* Usability. WCAG 3.3.2 _Labels or Instructions_.
+
+*Description:*  The quote form does not show information about the conditions that determine what happens before/after they submit:
+
+* STL files may be at most 100 MB;
+* an automatic price is calculated only if a material is selected.
+
+*Steps:*
+
+# Open {{/3d-quote}}
+# Examine the form and its fields 
+
+*Expected:* The form tells customers before they submit that STL files may be up to 100 MB, and that a material must be selected for an automatic price.
+
+*Actual:* The size limit is not there. Customers learn about it only after uploading the whole file (see F-21). The material field isn’t marked. 
+
+*Analysis:* This goes against WCAG 3.3.2 (Labels or Instructions). It negates the form’s main purpose and creates more work for the staff. Without the explicit conditions, the customer inexplicitly gets no price (see F-19). The hint under the file field mentions the material, but it’s easy to miss. The instruction doesn’t appear at the material field itself.
+
+*Suggestion:* Add “Max. 100 MB, formát .stl”.At the material field: “Pro automatický výpočet ceny vyberte materiál”. OR mark material with {{*}} whenever a file is attached.
+
+*Impact:* Customers waste time uploading files that are too large. Those who expected an instant price get none, which weakens the main selling point of the feature.
+
+*Related tests:* NF-04, F-19, F-21","Odoo 17.00 (Community Edition, Docker image {{odoo:17}})
+
+PostgreSQL 15
+
+local Docker test environment
+
+Mailpit (localhost:8025)
+
+company email info@welldone3d.test
+
+database {{weldone_test}}
+
+Chrome 156.0.8078.74
+
+macOS 15.7.3, MacBook
+
+Build 2 (weldone_3d 17.0.1.0.1)",Ekaterina Zatloukal,712020:4b16fa22-4795-4691-a48e-3265e31a03a9,,,,,,,,,15/Dec/26 2:54 PM;781c97ca-5686-41f2-b4cf-dd2f42f2c642;Screenshot 2026-12-15 at 14.48.00.png;https://illarekat23.atlassian.net/rest/api/3/attachment/content/10074,,,,,,,{},,0|i0003b:02,,Low,,,,,"15/Dec/26 2:54 PM;712020:4b16fa22-4795-4691-a48e-3265e31a03a9;*Solution:*
+
+{{views/website_form.xml}} 
+
+* under the file field: “Max. 100 MB, formát .stl.”;
+* under the material field: “Pro automatický výpočet ceny vyberte materiál.”
+
+Verified in Run 3: NF-04 = Pass.
+
+!Screenshot 2026-12-15 at 14.48.00.png|width=635,alt=""Screenshot 2026-12-15 at 14.48.00.png""!",,Done,15/Dec/26 2:54 PM

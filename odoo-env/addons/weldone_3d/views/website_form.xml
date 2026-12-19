@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="quote_form_template" name="3D Print Quote Form">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container my-5" style="max-width: 720px;">
+                    <h1>Získejte cenovou nabídku</h1>
+                    <p class="text-muted">
+                        Nahrajte STL soubor a získáte okamžitou orientační cenu. Pokud STL
+                        soubor nemáte, popište prosím Váš záměr níže a ozveme se Vám e-mailem.
+                    </p>
+
+                    <t t-if="error == 'missing_fields'">
+                        <div class="alert alert-danger">Vyplňte prosím jméno a e-mail.</div>
+                    </t>
+                    <t t-if="error == 'file_too_large'">
+                        <div class="alert alert-danger">Soubor je příliš velký. Kontaktujte nás prosím přímo e-mailem.</div>
+                    </t>
+                    <t t-if="error == 'wrong_file_type'">
+                        <div class="alert alert-danger">Nahrajte prosím soubor ve formátu .stl</div>
+                    </t>
+                    <!-- WD-2 -->
+                    <t t-if="error == 'invalid_email'">
+                        <div class="alert alert-danger">Zadejte prosím platnou e-mailovou adresu.</div>
+                    </t>
+                    <!-- WD-5 -->
+                    <t t-if="error == 'invalid_quantity'">
+                        <div class="alert alert-danger">Počet kusů musí být celé číslo 1 nebo větší.</div>
+                    </t>
+                    <!-- WD-14 -->
+                    <t t-if="error == 'too_many'">
+                        <div class="alert alert-danger">Odeslali jste příliš mnoho poptávek. Zkuste to prosím později nebo nám napište e-mail.</div>
+                    </t>
+
+                    <form action="/3d-quote/submit" method="post" enctype="multipart/form-data" class="mt-4">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <!-- WD-14: honeypot, hidden from people, bots fill it in -->
+                        <div style="position: absolute; left: -9999px;" aria-hidden="true">
+                            <label for="hp_check">Toto pole nevyplňujte</label>
+                            <input type="text" id="hp_check" name="hp_check" tabindex="-1" autocomplete="off"/>
+                        </div>
+
+                        <!-- WD-11: every label has for="…" and its field has the same id="…" -->
+                        <div class="row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="name">Jméno *</label>
+                                <input type="text" id="name" name="name" class="form-control" required="required"/>
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="email">E-mail *</label>
+                                <input type="email" id="email" name="email" class="form-control" required="required"/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="phone">Telefon</label>
+                                <input type="tel" id="phone" name="phone" class="form-control"/>
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="quantity">Počet kusů</label>
+                                <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1"/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="material_id">Materiál</label>
+                                <select id="material_id" name="material_id" class="form-control">
+                                    <option value="">-- vyberte materiál --</option>
+                                    <t t-foreach="materials" t-as="m">
+                                        <option t-att-value="m.id" t-out="m.name"/>
+                                    </t>
+                                </select>
+                                <!-- WD-13 -->
+                                <small class="form-text text-muted">Pro automatický výpočet ceny vyberte materiál.</small>
+                            </div>
+                            <div class="form-group col-md-6 mb-3">
+                                <label for="color">Barva</label>
+                                <input type="text" id="color" name="color" class="form-control"/>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3" t-if="postprocesses">
+                            <p class="mb-1">Dodatečné zpracování (volitelné)</p>
+                            <t t-foreach="postprocesses" t-as="pp">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="postprocess_ids" t-att-value="pp.id"
+                                           t-att-id="'pp_%s' % pp.id"/>
+                                    <label class="form-check-label" t-att-for="'pp_%s' % pp.id" t-out="pp.name"/>
+                                </div>
+                            </t>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="stl_file">STL soubor (volitelné)</label>
+                            <input type="file" id="stl_file" name="stl_file" class="form-control" accept=".stl"/>
+                            <small class="form-text text-muted">
+                                <!-- WD-13 -->
+                                Max. 100 MB, formát .stl.
+                                Pokud nahrajete STL soubor a vyberete materiál, cenu spočítáme
+                                automaticky a pošleme Vám ji e-mailem během chvíle.
+                            </small>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="description">Popis Vašeho záměru</label>
+                            <textarea id="description" name="description" class="form-control" rows="4"
+                                      placeholder="Pokud nemáte STL soubor, popište prosím, co byste chtěli nechat vytisknout."/>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg">Odeslat poptávku</button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="quote_success_template" name="3D Print Quote Success">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container my-5 text-center" style="max-width: 600px;">
+                    <t t-if="total">
+                        <h1>Děkujeme!</h1>
+                        <div class="alert alert-success" style="font-size: 1.3em;">
+                            <!-- WD-9 -->
+                            Orientační cena: <strong><t t-out="total"/> Kč</strong>
+                        </div>
+                        <p>Podrobnosti jsme Vám zaslali e-mailem. Pro potvrzení objednávky Vás
+                           budeme brzy kontaktovat.</p>
+                    </t>
+                    <t t-elif="inquiry">
+                        <h1>Poptávka přijata</h1>
+                        <p>Děkujeme za Vaši poptávku. Brzy se Vám ozveme e-mailem nebo telefonicky.</p>
+                        <t t-if="note == 'calc_failed'">
+                            <p class="text-muted small">
+                                (Váš STL soubor jsme přijali, ale automatický výpočet ceny se
+                                nezdařil — cenu Vám zašleme ručně.)
+                            </p>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <!-- WD-10: someone opened the page directly, without submitting the form -->
+                        <h1>Cenová nabídka</h1>
+                        <p>Pro získání orientační ceny vyplňte prosím formulář.</p>
+                        <a href="/3d-quote" class="btn btn-primary mt-3">Přejít na formulář</a>
+                    </t>
+                    <a href="/" class="btn btn-secondary mt-3">Zpět na hlavní stránku</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

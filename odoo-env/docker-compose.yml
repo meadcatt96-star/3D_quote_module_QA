@@ -1,0 +1,32 @@
+services:
+  db:                                   # the PostgreSQL database
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:                                 # Odoo, built from the Dockerfile
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"                     # Odoo at http://localhost:8069
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - ./addons:/mnt/extra-addons      # the module
+      - odoo-data:/var/lib/odoo
+
+  mailpit:                              # fake mail server that catches all emails
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"                     # mailbox at http://localhost:8025
+
+volumes:
+  db-data:
+  odoo-data:

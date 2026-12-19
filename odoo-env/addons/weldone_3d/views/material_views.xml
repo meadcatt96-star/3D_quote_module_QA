@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_weldone_material_list" model="ir.ui.view">
+        <field name="name">weldone.material.list</field>
+        <field name="model">weldone.material</field>
+        <field name="arch" type="xml">
+            <tree string="Materials">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="cost_per_gram"/>
+                <field name="density"/>
+                <field name="is_resin"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_weldone_material_form" model="ir.ui.view">
+        <field name="name">weldone.material.form</field>
+        <field name="model">weldone.material</field>
+        <field name="arch" type="xml">
+            <form string="Material">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="cost_per_gram"/>
+                            <field name="density"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="is_resin"/>
+                            <field name="layer_height_mm" invisible="not is_resin"/>
+                            <field name="seconds_per_layer" invisible="not is_resin"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!-- F-28: search view with an "Archived" filter -->
+    <record id="view_weldone_material_search" model="ir.ui.view">
+        <field name="name">weldone.material.search</field>
+        <field name="model">weldone.material</field>
+        <field name="arch" type="xml">
+            <search string="Materials">
+                <field name="name"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_weldone_material" model="ir.actions.act_window">
+        <field name="name">Materials</field>
+        <field name="res_model">weldone.material</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a 3D printing material</p>
+            <p>Each material's cost per gram and density drive the automatic pricing engine.</p>
+        </field>
+    </record>
+
+</odoo>

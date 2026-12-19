@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Seed data for your 7 materials, using the prices you specified.
+        Densities are researched typical values used ONLY to convert an
+        STL model's volume into an estimated weight — double-check them
+        against your actual supplier's datasheet and correct if needed
+        (Settings will not be overwritten by future module updates,
+        thanks to noupdate="1" below).
+
+        Two items are flagged below because they could not be verified
+        with confidence — please confirm/correct after install.
+    -->
+    <data noupdate="1">
+
+        <record id="material_pla" model="weldone.material">
+            <field name="sequence">10</field>
+            <field name="name">PLA</field>
+            <field name="cost_per_gram">0.5</field>
+            <field name="density">1.24</field>
+            <field name="is_resin">False</field>
+        </record>
+
+        <record id="material_abs" model="weldone.material">
+            <field name="sequence">20</field>
+            <field name="name">ABS</field>
+            <field name="cost_per_gram">0.5</field>
+            <field name="density">1.04</field>
+            <field name="is_resin">False</field>
+        </record>
+
+        <record id="material_tpu" model="weldone.material">
+            <field name="sequence">30</field>
+            <field name="name">TPU</field>
+            <field name="cost_per_gram">0.15</field>
+            <field name="density">1.21</field>
+            <field name="is_resin">False</field>
+        </record>
+
+        <!-- FLAG: "TPU ninja 2600" — assumed similar to standard TPU
+             density (~1.2 g/cm3, matching NinjaTek NinjaFlex datasheets).
+             Please confirm this matches your actual supplier/product. -->
+        <record id="material_tpu_ninja_2600" model="weldone.material">
+            <field name="sequence">40</field>
+            <field name="name">TPU Ninja 2600</field>
+            <field name="cost_per_gram">0.5</field>
+            <field name="density">1.21</field>
+            <field name="is_resin">False</field>
+        </record>
+
+        <record id="material_resin" model="weldone.material">
+            <field name="sequence">50</field>
+            <field name="name">Resin</field>
+            <field name="cost_per_gram">15</field>
+            <field name="density">1.10</field>
+            <field name="is_resin">True</field>
+            <field name="layer_height_mm">0.05</field>
+            <field name="seconds_per_layer">10.0</field>
+        </record>
+
+        <record id="material_petg" model="weldone.material">
+            <field name="sequence">60</field>
+            <field name="name">PETG</field>
+            <field name="cost_per_gram">0.5</field>
+            <field name="density">1.27</field>
+            <field name="is_resin">False</field>
+        </record>
+
+        <!-- FLAG: "PPC" is not a standard filament abbreviation we could
+             verify (did you mean PC / polycarbonate?). Density set to a
+             generic placeholder (1.20 g/cm3) — please correct this. -->
+        <record id="material_ppc" model="weldone.material">
+            <field name="sequence">70</field>
+            <field name="name">PPC</field>
+            <field name="cost_per_gram">0.5</field>
+            <field name="density">1.20</field>
+            <field name="is_resin">False</field>
+        </record>
+
+    </data>
+</odoo>

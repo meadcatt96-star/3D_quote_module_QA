@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_weldone_material_user,weldone.material.user,model_weldone_material,base.group_user,1,0,0,0
+access_weldone_material_manager,weldone.material.manager,model_weldone_material,sales_team.group_sale_manager,1,1,1,1
+access_weldone_postprocess_user,weldone.postprocess.user,model_weldone_postprocess,base.group_user,1,0,0,0
+access_weldone_postprocess_manager,weldone.postprocess.manager,model_weldone_postprocess,sales_team.group_sale_manager,1,1,1,1
+access_weldone_quote_request_user,weldone.quote.request.user,model_weldone_quote_request,base.group_user,1,1,1,0
+access_weldone_quote_request_manager,weldone.quote.request.manager,model_weldone_quote_request,sales_team.group_sale_manager,1,1,1,1
